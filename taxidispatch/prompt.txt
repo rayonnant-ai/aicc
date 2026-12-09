@@ -1,0 +1,50 @@
+Problem Title: Optimal Taxi Dispatch
+
+Background
+A fleet of taxi drivers has to be assigned to pick up a set of passengers.
+For each driver i ( i = 1 … N ) and each passenger j ( j = 1 … M ) the cost
+(c_{i,j}) of driver i travelling to passenger j is known.
+
+Each driver can serve at most one passenger, and each passenger needs at most one driver.
+
+The goal is to choose an assignment (i.e. a matching between drivers and passengers) that minimizes the total cost of the selected driver‑passenger pairs.
+
+If there are more drivers than passengers, the extra drivers will simply remain idle.
+
+If there are more passengers than drivers, the unmatched passengers will have to wait. However, the problem does not require handling this case; the input will guarantee that a feasible assignment exists, i.e. at least as many drivers as passengers.
+
+Task
+Given the cost matrix, output the minimum possible total cost.
+
+Input Format
+N M
+c11 c12 … c1M
+c21 c22 … c2M
+…
+cN1 cN2 … cNM
+N – number of taxi drivers (1 ≤ N ≤ 500)
+M – number of passengers (1 ≤ M ≤ 500, and N ≥ M)
+
+cij – integer cost for driver i to reach passenger j (0 ≤ cij ≤ 10⁹)
+All numbers are separated by a single space.
+
+Output Format
+minimum_total_cost
+A single integer – the smallest possible sum of costs for a valid assignment.
+
+Constraints & Limits
+Time limit: 1 s (typical implementation runs in O(N³) or faster)
+Memory limit: 256 MiB
+The answer always fits into a signed 64‑bit integer (long long).
+Sample Input
+4 3
+5 8 12
+6 9 10
+4 7 15
+3 6 8
+
+Sample Output
+
+20
+
+The program should read the file input.txt and output the result to stdin. The program should be written in Python. You cannot use any third party libraries.

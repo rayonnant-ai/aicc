@@ -1,0 +1,19 @@
+A knockout (or single-elimination) tournament is a competition format where a participant is immediately eliminated upon losing a single match. Winners advance to the next round, and the process continues, usually halving the field each round, until a final match determines the champion. It is fast, efficient, and ensures every game has high stakes. 
+
+Key Rules and Characteristics:
+Elimination: A single loss removes a participant from the tournament.
+Progression: Winners advance to the next round (e.g., Round of 16 
+ Quarterfinals 
+ Semifinals 
+ Final).
+No Ties: Matches must have a winner.
+Pairings: Participants are usually paired against each other (often based on seeding, where top players are ranked to avoid early matchups).
+Bye System: If the number of participants is not a power of 2, some top-seeded participants may receive a "bye" to skip the first round, ensuring a clean bracket for the second round.
+
+Write a Python script that calculates the number of games that are needed in a knockout tournament when there are N players. The input will be read from input.txt. Output the result to stdout.
+
+Sample input
+32
+
+Sample output
+31

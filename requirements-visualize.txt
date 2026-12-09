@@ -1,0 +1,5 @@
+# Visualiser dependencies (AICC). Use the venv: ~/.venvs/llmcomp
+#   python3.10 -m venv ~/.venvs/llmcomp && ~/.venvs/llmcomp/bin/pip install -r requirements-visualize.txt
+# imageio-ffmpeg bundles a static CPU ffmpeg with libx264 (never use the GPU encoders on this machine).
+imageio-ffmpeg==0.8.2
+pillow==12.3.0
