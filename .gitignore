@@ -1,0 +1,28 @@
+__pycache__/
+.private/
+results.log
+results.log.*
+blurryimagereveal/images/
+202612/*/logs/
+
+# ── Kept private (decided 2026-12-08) ──
+# Local Claude Code state and session notes
+.claude/
+whichclaude
+# Drafts and internal editorial notes
+junk/
+**/article_critique.md
+# Console logs and bot stderr (home paths, raw API errors)
+*.out
+**/logs/
+# Tournament logs, including baseline/test runs (results.log, results.log.N already above)
+results*.log
+# Edition slates (upcoming challenges, open decisions)
+/[0-9][0-9][0-9][0-9][0-9][0-9]/challenges.md
+# Superseded runs
+202612/thinice/run1_solved/
+# Solver evidence stays public
+!202612/*/solve_boards.out
+# Design notes and runner output
+202612/thinice/idea.md
+taxidispatch/results
