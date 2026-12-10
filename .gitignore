@@ -26,3 +26,6 @@ results*.log
 # Design notes and runner output
 202612/thinice/idea.md
 taxidispatch/results
+!202612/*/solve_check.out
+# Copies of the bots made by start_race.sh at race time
+202612/*/arena/
