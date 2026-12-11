@@ -2,7 +2,7 @@
 
 Day 5 is a scheduling problem, the classic job shop. A workshop has a row of stations and a list of toys to build. Every toy goes through every station once, in its own fixed order, and each step takes a fixed time. A station works on one toy at a time, and a step can't be paused once it starts. The bot decides when every step starts. The score is the time at which the last step finishes, the makespan, and lower wins.
 
-![Round 8, the one round ChatGPT lost. Qwen's schedule is on top, ChatGPT's below: one row per station, one colour per toy. The dashed blue line is the lower bound; gold outlines mark each schedule's critical path.](/media/elf-workshop/round8_qwen_v_chatgpt_og.png)
+![Round 7, 35 toys on 22 stations. ChatGPT's schedule is on top and finishes at 2,231; Qwen's, below, finishes at 2,305. One row per station, one colour per toy. The dashed blue line is the lower bound; gold outlines mark each schedule's critical path.](/media/elf-workshop/round7_chatgpt_v_qwen_og.png)
 
 The problem is easy to state and very hard to solve exactly. There are rules that build a decent schedule in a few milliseconds, and the rest is search: rearrange the order of toys on the stations, check whether the makespan dropped, and keep going until the clock runs out. Each round was one instance, from 20 toys on 12 stations up to 50 toys on 25 stations, the same for every bot. A bot had 30 seconds per round to read the instance and send back its schedule, and it got one answer per round. Rounds scored 10, 7, 5, 3 and 1 points for the top five, with ties going to the faster bot. As always, every bot was written by its model in a single API call, without running the code first, and ran pinned to one CPU core.
 
