@@ -1,0 +1,13 @@
+CP-SAT 300 s, 8 workers; reference: 27 s on one core
+round  JxM    LB    naive   ref   cpsat_best  cpsat_bound  optimal  t_best   ref_gap
+    1  20x12    1215    1735  1244        1222         1222     True     5.0s    1.80%
+    2  20x15    1203    1942  1301        1268         1217    False    83.6s    2.60%
+    3  25x15    1531    1981  1578        1554         1531    False   252.1s    1.54%
+    4  25x20    1444    2709  1809        1756         1610    False   204.9s    3.02%
+    5  30x18    1593    2628  1896        1852         1687    False   104.0s    2.38%
+    6  30x20    1655    2629  1949        1928         1796    False   187.0s    1.09%
+    7  35x20    2218    2729  2239        2239         2239     True    48.0s    0.00%   <- replaced: ref reached the proven optimum
+    8  40x20    2350    3290  2407        2418         2350    False   300.0s   -0.45%
+    9  40x25    2377    3795  2720        2761         2425    False   282.7s   -1.48%
+   10  50x25    2782    4257  3076        3172         2820    False   288.1s   -3.03%
+    7  35x22    2069    3364  2235        2224         2104    False   296.4s    0.49%   (replacement round 7, rerun alone)

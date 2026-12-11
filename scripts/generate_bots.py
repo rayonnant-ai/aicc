@@ -14,9 +14,9 @@ response to <challenge_dir>/<bot>.py with a leading `# bot author:` comment.
 The OpenRouter key is read from ~/.openrouter/aicc_key by default.
 
 Reasoning models (e.g. xiaomi/mimo-v2.5-pro) often spend large numbers of
-tokens on internal chain-of-thought before producing any output. The script
-does NOT cap max_tokens — let each model think and emit as many tokens as
-it wants. Per the user's preference: don't limit tokens.
+tokens on internal chain-of-thought before producing any output. Every
+call sets the same max_tokens (MAX_TOKENS, 128,000) so no model is stopped
+early by a provider's hidden default; see the note at MAX_TOKENS.
 """
 import argparse
 import concurrent.futures
@@ -69,6 +69,18 @@ BOT_LABELS = {
 # parameter and recorded in generation.json.
 REASONING = {"effort": "high"}
 
+# Output limit, the same for every model (decided Dec 11, from Day 5 on).
+# Days 1-4 sent no max_tokens; five models then stopped at exactly 65,536
+# (a default applied when the field is absent) while Grok ran to 144,676.
+# 128,000 is at or below the listed maximum of at least one provider for
+# every model in the field (checked 2026-12-11). No provider.require_parameters:
+# with it, Claude and ChatGPT got HTTP 404 on Day 5 because none of their
+# reasoning endpoints accepts `temperature` (which is otherwise dropped
+# silently, as on days 1-4). A provider may still stop a model earlier than
+# MAX_TOKENS (Gemini stopped at 65,536 on Day 5); generation.json records
+# the provider for each run.
+MAX_TOKENS = 128000
+
 SYSTEM_PROMPT = (
     "You are writing a Python 3.10 bot. Output ONLY the contents of the "
     "bot's Python source file. Do not wrap the code in markdown fences. "
@@ -108,7 +120,7 @@ def call_openrouter(model_id, prompt_text, api_key, timeout=CALL_TIMEOUT):
         "temperature": 0.2,
         "reasoning": REASONING,
         "usage": {"include": True},
-        # No max_tokens — let reasoning models spend whatever they need.
+        "max_tokens": MAX_TOKENS,
     }
     req = urllib.request.Request(
         OPENROUTER_URL,
@@ -160,6 +172,7 @@ def call_openrouter(model_id, prompt_text, api_key, timeout=CALL_TIMEOUT):
         "content":       choice['message'].get('content') or '',
         "finish_reason": choice.get('finish_reason'),
         "usage":         data.get('usage', {}),
+        "provider":      data.get('provider'),
     }
 
 
@@ -266,6 +279,7 @@ def generate_one(slug, model_id, label, prompt_text, target_path, api_key,
         "cost":  None,
         "elapsed": None,
         "attempts": 0,
+        "provider": None,
         "error": None,
     }
 
@@ -291,6 +305,7 @@ def generate_one(slug, model_id, label, prompt_text, target_path, api_key,
         result["elapsed"] = elapsed
         cost_total += api.get("usage", {}).get("cost") or 0
         result["cost"] = cost_total if cost_total else None
+        result["provider"] = api.get("provider")
 
         if api["error"]:
             if api["error"].startswith(("TimeoutError", "timeout")):
@@ -497,7 +512,8 @@ def main():
         entry = record.setdefault(r["slug"], {"runs": []})
         entry["runs"].append({
             "model": r["model"], "label": BOT_LABELS[r["slug"]],
-            "reasoning": REASONING, "generated_at": stamp,
+            "reasoning": REASONING, "max_tokens": MAX_TOKENS,
+            "provider": r["provider"], "generated_at": stamp,
             "ok": r["ok"], "compile_ok": r["compile_ok"],
             "finish": r["finish"], "attempts": r["attempts"],
             "tokens_in": r["tokens_in"], "tokens_out": r["tokens_out"],
