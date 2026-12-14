@@ -106,6 +106,7 @@ MAX_ICOTL_ATTEMPTS = 1
 
 CALL_TIMEOUT = 1800  # seconds; no answer by then = DNF (December 2026 rule)
 ADMISSION_WAIT = 1800  # max total wait while OpenRouter refuses to admit a call
+PROVIDER_ONLY = None   # --provider: route only to this OpenRouter provider (no fallback)
 
 
 def call_openrouter(model_id, prompt_text, api_key, timeout=CALL_TIMEOUT):
@@ -122,6 +123,10 @@ def call_openrouter(model_id, prompt_text, api_key, timeout=CALL_TIMEOUT):
         "usage": {"include": True},
         "max_tokens": MAX_TOKENS,
     }
+    if PROVIDER_ONLY:
+        # Pin one provider, e.g. after a provider error (Dec 14, Gemini).
+        # Not require_parameters: that 404s Claude and ChatGPT (Dec 11).
+        body["provider"] = {"order": [PROVIDER_ONLY], "allow_fallbacks": False}
     req = urllib.request.Request(
         OPENROUTER_URL,
         data=json.dumps(body).encode(),
@@ -166,6 +171,14 @@ def call_openrouter(model_id, prompt_text, api_key, timeout=CALL_TIMEOUT):
         return {"error": f"No choices in response: {json.dumps(data)[:300]}",
                 "content": "", "finish_reason": None, "usage": data.get('usage', {})}
     choice = data['choices'][0]
+    if choice.get('finish_reason') == 'error' and not (choice.get('message') or {}).get('content'):
+        # The provider returned an error in place of an answer (Dec 14: Google,
+        # 0 tokens in, 4.6 s). Like an HTTP error, it is not an ICoTL.
+        detail = json.dumps(choice.get('error') or data.get('error') or {})[:300]
+        return {"admission_wait": waited,
+                "error": f"provider error (finish_reason=error): {detail}",
+                "content": "", "finish_reason": "error", "usage": data.get('usage', {}),
+                "provider": data.get('provider')}
     return {
         "admission_wait": waited,
         "error":         None,
@@ -387,7 +400,11 @@ def main():
                    help='Path to the OpenRouter API key file')
     p.add_argument('--dry-run', action='store_true',
                    help='Print plan and exit without calling the API')
+    p.add_argument('--provider',
+                   help='Route only to this OpenRouter provider name, no fallback')
     args = p.parse_args()
+    global PROVIDER_ONLY
+    PROVIDER_ONLY = args.provider
 
     challenge_dir = os.path.abspath(args.challenge_dir)
     prompt_path = os.path.join(challenge_dir, 'prompt.md')
