@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AICC WhiteoutRows — live</title>
+<style>
+  html, body { margin: 0; background: #0c121c; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+"use strict";
+// Draws the race from the server's spectator feed (/events, server-sent events).
+// Everything is drawn on a canvas as text and shapes; feed data is never put into HTML.
+
+const LABELS = {
+  claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", grok: "Grok", kimi: "Kimi",
+  deepseek: "DeepSeek", glm: "GLM", minimax: "MiniMax", muse: "Muse", nemo: "Nemotron",
+  qwen: "Qwen", mimo: "MiMo",
+};
+const label = name => LABELS[String(name).split("_")[0]] || String(name).slice(0, 16);
+
+const BG = "#0c121c", PANEL = "#161f2e", PANEL_HI = "#1d2a3e", TEXT = "#ecf2f8",
+      MUTED = "#8c9cb0", GRID = "#0f1724", HOLE = "#223049", ICE = "#7dd3fc",
+      COL = { A: "#facc15", B: "#f472b6" }, LIVE = "#ef4444", WIN = "#4ade80";
+
+const S = { bots: [], round: 0, of: 0, matches: [], byId: {}, games: {}, standings: [],
+            final: false, connected: false, lastEvent: 0, file: "" };
+
+function reset() {
+  Object.assign(S, { bots: [], round: 0, of: 0, matches: [], byId: {}, games: {},
+                     standings: [], final: false });
+}
+
+function fourCells(g, r, c) {
+  const me = g.grid[r][c], out = [];
+  for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+    const line = [[r, c]];
+    for (const s of [1, -1]) {
+      let rr = r + s * dr, cc = c + s * dc;
+      while (rr >= 0 && rr < g.H && cc >= 0 && cc < g.W && g.grid[rr][cc] === me) {
+        line.push([rr, cc]); rr += s * dr; cc += s * dc;
+      }
+    }
+    if (line.length >= 4) out.push(...line);
+  }
+  return out;
+}
+
+function apply(ev) {
+  S.lastEvent = Date.now();
+  switch (ev.t) {
+    case "start":
+      reset();
+      S.bots = ev.bots.map(String);
+      S.standings = S.bots.map(b => ({ rank: 1, tied: true, bot: b, mp: 0, w: 0, d: 0, l: 0 }));
+      break;
+    case "round":
+      S.round = ev.n; S.of = ev.of;
+      S.matches = ev.pairs.map(p => ({ id: p.match, x: p.x, y: p.y, wx: 0, wy: 0, game: null, done: null }));
+      S.byId = {};
+      for (const m of S.matches) S.byId[m.id] = m;
+      break;
+    case "game": {
+      const m = S.byId[ev.match];
+      const g = { id: ev.id, W: ev.W, H: ev.H, A: ev.A, B: ev.B, label: ev.label,
+                  grid: Array.from({ length: ev.H }, () => Array(ev.W).fill(null)),
+                  last: null, ms: { A: 20000, B: 20000 }, end: null, four: [], drops: 0 };
+      S.games[ev.id] = m;
+      if (m) m.game = g;
+      break;
+    }
+    case "drop": {
+      const m = S.games[ev.id]; if (!m || !m.game) break;
+      const g = m.game;
+      if (ev.row < 0 || ev.row >= g.H || ev.col < 0 || ev.col >= g.W) break;
+      g.grid[ev.row][ev.col] = ev.side;
+      g.last = { side: ev.side, r: ev.row, c: ev.col, fulls: ev.fulls || [] };
+      g.ms[ev.side] = ev.ms;
+      g.drops++;
+      break;
+    }
+    case "end": {
+      const m = S.games[ev.id]; if (!m || !m.game) break;
+      const g = m.game;
+      g.end = { winner: ev.winner, reason: ev.reason, at: Date.now() };
+      if (ev.winner) {
+        const name = g[ev.winner];
+        if (name === m.x) m.wx++; else if (name === m.y) m.wy++;
+        if (ev.reason === "four" && g.last && g.last.side === ev.winner) g.four = fourCells(g, g.last.r, g.last.c);
+      }
+      break;
+    }
+    case "match": {
+      const m = S.byId[ev.match]; if (!m) break;
+      m.wx = ev.wx; m.wy = ev.wy;
+      m.done = ev.wx > ev.wy ? `${label(m.x)} wins ${ev.wx}–${ev.wy}`
+             : ev.wy > ev.wx ? `${label(m.y)} wins ${ev.wy}–${ev.wx}` : `Draw ${ev.wx}–${ev.wy}`;
+      break;
+    }
+    case "standings": S.standings = ev.rows; break;
+    case "final": S.standings = ev.rows; S.final = true; break;
+  }
+}
+
+// ── Drawing ──────────────────────────────────────────────────────────────────
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const F = (px, w = 400) => `${w} ${px}px "Segoe UI", "DejaVu Sans", Arial, sans-serif`;
+
+function text(s, x, y, px, color = TEXT, w = 400, align = "left") {
+  ctx.font = F(px, w); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r, color) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+}
+
+function drawHeader() {
+  const pre = "AICC · December 2026 · Day 7  ";
+  text(pre, 40, 58, 30, MUTED, 600);
+  ctx.font = F(30, 600);
+  text("WhiteoutRows", 40 + ctx.measureText(pre).width, 58, 40, TEXT, 700);
+  text("Four in a row. Each bot sees the opponent's moves one turn late.", 40, 92, 22, MUTED);
+  const live = S.connected && Date.now() - S.lastEvent < 15000 && !S.final;
+  const status = S.final ? "FINAL" : live ? "LIVE" : S.connected ? "WAITING" : "OFFLINE";
+  const sc = S.final ? WIN : live ? LIVE : MUTED;
+  ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(1520, 48, 10, 0, 7); ctx.fill();
+  text(status, 1540, 58, 30, sc, 700);
+  if (S.round) text(`Round ${S.round} of ${S.of}`, 1880, 58, 28, TEXT, 600, "right");
+}
+
+function drawGame(m, x, y, w, h) {
+  rrect(x, y, w, h, 14, PANEL);
+  if (!m) return;
+  const g = m.game;
+  // matchup line
+  text(label(m.x), x + 20, y + 40, 28, TEXT, 700);
+  text(label(m.y), x + w - 20, y + 40, 28, TEXT, 700, "right");
+  text(`${m.wx} – ${m.wy}`, x + w / 2, y + 40, 28, ICE, 700, "center");
+  if (!g) { text("waiting for the first game", x + w / 2, y + h / 2, 20, MUTED, 400, "center"); return; }
+  const sd = g.label === "SD" ? "sudden death · " : "";
+  text(`${sd}board ${g.label} · ${g.W}×${g.H}`, x + w / 2, y + 68, 18, MUTED, 400, "center");
+  // who plays which side, with clocks
+  const side = (s, ax, align) => {
+    ctx.fillStyle = COL[s]; ctx.beginPath();
+    const dx = align === "left" ? ax + 10 : ax - 10;
+    ctx.arc(dx, y + 92, 9, 0, 7); ctx.fill();
+    const tx = align === "left" ? ax + 26 : ax - 26;
+    text(`${label(g[s])} ${s === "A" ? "(first)" : ""}  ${(g.ms[s] / 1000).toFixed(1)}s`, tx, y + 99, 18, TEXT, 400, align);
+  };
+  side("A", x + 16, "left");
+  side("B", x + w - 16, "right");
+  // board
+  const top = y + 116, bottom = y + h - 44;
+  const cell = Math.min((w - 40) / g.W, (bottom - top) / g.H);
+  const bw = cell * g.W, bh = cell * g.H, bx = x + (w - bw) / 2, by = top + (bottom - top - bh) / 2;
+  rrect(bx - 6, by - 6, bw + 12, bh + 12, 10, GRID);
+  const four = new Set(g.four.map(([r, c]) => r * 100 + c));
+  for (let r = 0; r < g.H; r++) for (let c = 0; c < g.W; c++) {
+    const cx = bx + (c + 0.5) * cell, cy = by + bh - (r + 0.5) * cell, v = g.grid[r][c];
+    ctx.fillStyle = v ? COL[v] : HOLE;
+    ctx.beginPath(); ctx.arc(cx, cy, cell * 0.4, 0, 7); ctx.fill();
+    if (four.has(r * 100 + c)) {
+      ctx.strokeStyle = WIN; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, cell * 0.46, 0, 7); ctx.stroke();
+    }
+  }
+  // the latest drop is the one the player to move can't see yet
+  const L = g.last;
+  if (L && !g.end) {
+    const cx = bx + (L.c + 0.5) * cell, cy = by + bh - (L.r + 0.5) * cell;
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = TEXT; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, cell * 0.48, 0, 7); ctx.stroke(); ctx.restore();
+    const blind = L.side === "A" ? "B" : "A";
+    text(`dashed: ${label(g[blind])} can't see this piece yet`, x + w / 2, y + h - 16, 17, MUTED, 400, "center");
+  }
+  if (g.end) {
+    const msg = g.end.winner
+      ? `${label(g[g.end.winner])} wins${g.end.reason === "four" ? " with four in a row" : ` (${g.end.reason})`}`
+      : g.end.reason === "full" ? "Draw: board full" : `no result (${g.end.reason})`;
+    text(msg, x + w / 2, y + h - 14, 20, g.end.winner ? WIN : MUTED, 700, "center");
+  }
+  if (m.done) {
+    rrect(x + 30, y + h / 2 - 34, w - 60, 64, 12, "rgba(12,18,28,0.88)");
+    text(m.done, x + w / 2, y + h / 2 + 10, 30, ICE, 700, "center");
+  }
+}
+
+function drawStandings(x, y, w, h) {
+  rrect(x, y, w, h, 14, PANEL);
+  text(S.final ? "Final standings" : "Standings", x + 20, y + 42, 26, TEXT, 700);
+  text("match pts · W–D–L", x + w - 20, y + 42, 16, MUTED, 400, "right");
+  const rows = S.standings.slice(0, 12), rh = Math.min(64, (h - 70) / Math.max(rows.length, 1));
+  rows.forEach((r, i) => {
+    const ry = y + 70 + i * rh;
+    if (i % 2 === 0) rrect(x + 10, ry, w - 20, rh - 4, 8, PANEL_HI);
+    text(`${r.rank}${r.tied ? "=" : ""}`, x + 26, ry + rh * 0.62, 22, MUTED, 600);
+    text(label(r.bot), x + 76, ry + rh * 0.62, 24, TEXT, 600);
+    text(String(r.mp), x + w - 120, ry + rh * 0.62, 26, ICE, 700, "right");
+    text(`${r.w}–${r.d}–${r.l}`, x + w - 24, ry + rh * 0.62, 18, MUTED, 400, "right");
+  });
+}
+
+function frame() {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, 1920, 1080);
+  drawHeader();
+  const gx = 30, gy = 120, gw = 470, gh = 465, gap = 16;
+  for (let i = 0; i < 6; i++) {
+    const col = i % 3, row = Math.floor(i / 3);
+    drawGame(S.matches[i], gx + col * (gw + gap), gy + row * (gh + gap), gw, gh);
+  }
+  drawStandings(1490, 120, 400, 2 * gh + gap);
+  if (!S.bots.length) text(S.connected ? "Waiting for the race to start" : "Connecting to the feed…",
+                           760, 560, 36, MUTED, 600, "center");
+  requestAnimationFrame(frame);
+}
+
+// ── Feed ─────────────────────────────────────────────────────────────────────
+function connect() {
+  const es = new EventSource("/events");
+  es.onopen = () => { S.connected = true; };
+  es.onerror = () => { S.connected = false; };          // EventSource retries by itself
+  es.addEventListener("reset", e => { reset(); try { S.file = JSON.parse(e.data).file; } catch (_) {} });
+  es.onmessage = e => {
+    let ev; try { ev = JSON.parse(e.data); } catch (_) { console.warn("bad event", e.data); return; }
+    try { apply(ev); } catch (err) { console.error("event failed", ev, err); }
+  };
+}
+connect();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

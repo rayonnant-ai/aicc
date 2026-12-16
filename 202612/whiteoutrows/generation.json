@@ -1,0 +1,314 @@
+{
+  "chatgpt": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.420504,
+        "elapsed_s": 161.92335355500109,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "ChatGPT GPT-6.2 Astra",
+        "max_tokens": 128000,
+        "model": "openai/gpt-6.2-astra",
+        "ok": true,
+        "provider": "OpenAI",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3491,
+        "tokens_out": 9640,
+        "tokens_reasoning": 4933
+      }
+    ],
+    "total_cost_usd": 0.420504
+  },
+  "claude": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 3.5064,
+        "elapsed_s": 943.709217451018,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "Claude Fable 5.2",
+        "max_tokens": 128000,
+        "model": "anthropic/claude-fable-5.2",
+        "ok": true,
+        "provider": "Anthropic",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 4865,
+        "tokens_out": 86687,
+        "tokens_reasoning": 77080
+      }
+    ],
+    "total_cost_usd": 3.5064
+  },
+  "deepseek": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": null,
+        "cost": 0.51166368,
+        "elapsed_s": 698.8073028530052,
+        "error": "ICoTL \u00d7 1 attempt(s) \u2014 DNF.  #1: finish=length reasoning=128000",
+        "finish": "icotl",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "DeepSeek V4-Pro-0813",
+        "max_tokens": 128000,
+        "model": "deepseek/deepseek-v4-pro-0813",
+        "ok": false,
+        "provider": "DigitalOcean",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3624,
+        "tokens_out": 128000,
+        "tokens_reasoning": 128000
+      }
+    ],
+    "total_cost_usd": 0.511664
+  },
+  "gemini": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": false,
+        "cost": 1.209264,
+        "elapsed_s": 1077.144376924989,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "Gemini 4 Argon",
+        "max_tokens": 128000,
+        "model": "google/gemini-4-argon",
+        "ok": true,
+        "provider": "Google",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3656,
+        "tokens_out": 59732,
+        "tokens_reasoning": 49808
+      }
+    ],
+    "total_cost_usd": 1.209264
+  },
+  "glm": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.1469182,
+        "elapsed_s": 178.24770235898905,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "GLM 5.4",
+        "max_tokens": 128000,
+        "model": "z-ai/glm-5.4",
+        "ok": true,
+        "provider": "Friendli",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3487,
+        "tokens_out": 32281,
+        "tokens_reasoning": 28739
+      }
+    ],
+    "total_cost_usd": 0.146918
+  },
+  "grok": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.602988,
+        "elapsed_s": 1313.5724356670107,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "Grok 4.7",
+        "max_tokens": 128000,
+        "model": "x-ai/grok-4.7",
+        "ok": true,
+        "provider": "xAI",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 4701,
+        "tokens_out": 99219,
+        "tokens_reasoning": 91135
+      }
+    ],
+    "total_cost_usd": 0.602988
+  },
+  "kimi": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.178110001,
+        "elapsed_s": 186.9650789030129,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "Kimi K3.1 Pro",
+        "max_tokens": 128000,
+        "model": "moonshotai/kimi-k3.1-pro",
+        "ok": true,
+        "provider": "Particle AI",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3551,
+        "tokens_out": 24615,
+        "tokens_reasoning": 20436
+      }
+    ],
+    "total_cost_usd": 0.17811
+  },
+  "mimo": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.069567375,
+        "elapsed_s": 1144.8586630030186,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "MiMo V2.6 Pro",
+        "max_tokens": 128000,
+        "model": "xiaomi/mimo-v2.6-pro",
+        "ok": true,
+        "provider": "Xiaomi",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3511,
+        "tokens_out": 78207,
+        "tokens_reasoning": 73538
+      }
+    ],
+    "total_cost_usd": 0.069567
+  },
+  "minimax": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.2484504,
+        "elapsed_s": 853.6194523969898,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "MiniMax M4",
+        "max_tokens": 128000,
+        "model": "minimax/minimax-m4",
+        "ok": true,
+        "provider": "Minimax",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3634,
+        "tokens_out": 79252,
+        "tokens_reasoning": 72490
+      }
+    ],
+    "total_cost_usd": 0.24845
+  },
+  "muse": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.375244,
+        "elapsed_s": 212.2624435640173,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "Meta Muse Wonder",
+        "max_tokens": 128000,
+        "model": "meta/muse-wonder",
+        "ok": true,
+        "provider": "Meta",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3461,
+        "tokens_out": 18070,
+        "tokens_reasoning": 12642
+      }
+    ],
+    "total_cost_usd": 0.375244
+  },
+  "nemo": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.0375498,
+        "elapsed_s": 115.16983689600602,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "Nemotron 3 Ultra",
+        "max_tokens": 128000,
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "ok": true,
+        "provider": "Fireworks",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3562,
+        "tokens_out": 30401,
+        "tokens_reasoning": 27149
+      }
+    ],
+    "total_cost_usd": 0.03755
+  },
+  "qwen": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.2771454,
+        "elapsed_s": 813.3392802900053,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-15T15:09:06-0700",
+        "label": "Qwen4 Max",
+        "max_tokens": 128000,
+        "model": "qwen/qwen4-max",
+        "ok": true,
+        "provider": "Alibaba",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3613,
+        "tokens_out": 63625,
+        "tokens_reasoning": 56446
+      }
+    ],
+    "total_cost_usd": 0.277145
+  }
+}

@@ -1,0 +1,8 @@
+node cap 3,000,000
+5x4: draw  (105,993 nodes, 0.3 s)
+6x5: UNSOLVED within 3,000,000 nodes  (3,000,000 nodes, 8.9 s)
+7x6: UNSOLVED within 3,000,000 nodes  (3,000,000 nodes, 9.1 s)
+8x6: UNSOLVED within 3,000,000 nodes  (3,000,000 nodes, 9.4 s)
+9x7: UNSOLVED within 3,000,000 nodes  (3,000,000 nodes, 9.9 s)
+11x8: UNSOLVED within 3,000,000 nodes  (3,000,000 nodes, 9.8 s)
+10x7: UNSOLVED within 3,000,000 nodes  (3,000,000 nodes, 10.8 s)
