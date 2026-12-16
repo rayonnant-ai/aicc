@@ -2,7 +2,7 @@
 
 Day 7 is four-in-a-row with gravity, played in a whiteout. Two bots take turns dropping pieces into the columns of an upright board, and the first to line up four of its own, across, up or diagonally, wins. The twist is what each bot gets to see. It always knows where its own pieces are, but it learns the opponent's moves one turn late. At every turn it knows the whole board except where the opponent's newest piece went.
 
-![Board 1, 8 × 6. ChatGPT, in gold, moved first; Claude, in pink, second. ChatGPT's newest piece, in column 3, gave it a diagonal that Claude couldn't see. Claude dropped into column 3 as well, landed one row higher than it expected, and ChatGPT completed the diagonal on its next move.](/media/whiteout-rows/b1_chatgpt_v_claude_og.png)
+![Board 1, 8 × 6. ChatGPT, in gold, moved first; Claude, in pink, second. ChatGPT's newest piece, in column 3, gave it a diagonal that Claude couldn't see. Claude dropped into column 3 as well, landed one row higher than it expected, and ChatGPT completed the diagonal on its next move.](/media/whiteout-rows/b1_chatgpt_v_claude_v2_og.png)
 
 A drop falls to the lowest empty cell of its column, and the server tells the bot which row it landed on. If the column is already full, the server answers `FULL` and the bot must try another column. Because pieces stack, replaying your own moves and the opponent's revealed moves in order tells you exactly which cell every revealed piece is in. The only unknown is the newest one, which could be in any column. A bot has to guard against every column it might be in, or bet on the likely ones.
 
