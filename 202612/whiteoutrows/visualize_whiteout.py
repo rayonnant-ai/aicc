@@ -217,11 +217,22 @@ def render(g, out, title):
                     fill=COL[s], anchor='mm')
             dr.text((x + small * W / 2, sy - 36), f"plays {s}{' (first)' if s == 'A' else ''} · what it knows",
                     font=font(15), fill=MUTED, anchor='mm')
-            board(dr, v if not result else grid, x, sy, small, W, H)
-            if hidden and not result:
-                where = "deduced" if inferred else "unseen"
-                dr.text((x + small * W / 2, sy + small * H + 30),
-                        f"newest {label(names['B' if s == 'A' else 'A'])} piece: {where}",
+            # At the end, still show what the bot knew, and ring the piece it
+            # never saw (where it really landed); during play the ring is left
+            # off, since the bot doesn't know where that piece is.
+            ring = (hidden['row'], hidden['col']) if (result and hidden and not inferred) else None
+            board(dr, v, x, sy, small, W, H, dashed=ring)
+            if hidden:
+                opp = label(names['B' if s == 'A' else 'A'])
+                if not result:
+                    cap = f"newest {opp} piece: {'deduced' if inferred else 'unseen'}"
+                elif inferred:
+                    cap = f"had deduced {opp}'s last piece"
+                elif hidden is drops[-1] and end.get('reason') == 'four':
+                    cap = "never saw the winning piece (ringed)"
+                else:
+                    cap = f"never saw {opp}'s last piece (ringed)"
+                dr.text((x + small * W / 2, sy + small * H + 30), cap,
                         font=font(14), fill=MUTED, anchor='mm')
             clock = next((dd['ms'] for dd in reversed(drops) if dd['side'] == s), 20000)
             dr.text((x + small * W / 2, sy + small * H + 56), f"clock {clock / 1000:.1f} s",
