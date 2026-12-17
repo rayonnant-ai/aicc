@@ -1,0 +1,374 @@
+{
+  "chatgpt": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.582154,
+        "elapsed_s": 321.63220821804134,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "ChatGPT GPT-6.2 Astra",
+        "max_tokens": 128000,
+        "model": "openai/gpt-6.2-astra",
+        "ok": true,
+        "provider": "OpenAI",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3076,
+        "tokens_out": 13785,
+        "tokens_reasoning": 5413
+      }
+    ],
+    "total_cost_usd": 0.582154
+  },
+  "claude": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 2.866768,
+        "elapsed_s": 766.6560295850504,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "Claude Fable 5.2",
+        "max_tokens": 128000,
+        "model": "anthropic/claude-fable-5.2",
+        "ok": true,
+        "provider": "Google",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 4531,
+        "tokens_out": 70763,
+        "tokens_reasoning": 56509
+      }
+    ],
+    "total_cost_usd": 2.866768
+  },
+  "deepseek": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": null,
+        "cost": 0.553622,
+        "elapsed_s": 436.534759984992,
+        "error": "ICoTL \u00d7 1 attempt(s) \u2014 DNF.  #1: finish=length reasoning=128000",
+        "finish": "icotl",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "DeepSeek V4-Pro-0813",
+        "max_tokens": 128000,
+        "model": "deepseek/deepseek-v4-pro-0813",
+        "ok": false,
+        "provider": "Wafer",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3222,
+        "tokens_out": 128000,
+        "tokens_reasoning": 128000
+      }
+    ],
+    "total_cost_usd": 0.553622
+  },
+  "gemini": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": null,
+        "cost": null,
+        "elapsed_s": 4.260033137979917,
+        "error": "provider error (finish_reason=error): {}",
+        "finish": null,
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "Gemini 4 Argon",
+        "max_tokens": 128000,
+        "model": "google/gemini-4-argon",
+        "ok": false,
+        "provider": "Google",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": null,
+        "tokens_out": null,
+        "tokens_reasoning": null
+      },
+      {
+        "attempts": 1,
+        "compile_ok": null,
+        "cost": null,
+        "elapsed_s": 4.733985183993354,
+        "error": "provider error (finish_reason=error): {}",
+        "finish": null,
+        "generated_at": "2026-12-17T11:56:07-0700",
+        "label": "Gemini 4 Argon",
+        "max_tokens": 128000,
+        "model": "google/gemini-4-argon",
+        "ok": false,
+        "provider": "Google",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": null,
+        "tokens_out": null,
+        "tokens_reasoning": null
+      },
+      {
+        "attempts": 1,
+        "compile_ok": null,
+        "cost": null,
+        "elapsed_s": 3.5029747820226476,
+        "error": "provider error (finish_reason=error): {}",
+        "finish": null,
+        "generated_at": "2026-12-17T11:56:22-0700",
+        "label": "Gemini 4 Argon",
+        "max_tokens": 128000,
+        "model": "google/gemini-4-argon",
+        "ok": false,
+        "provider": "Google",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": null,
+        "tokens_out": null,
+        "tokens_reasoning": null
+      },
+      {
+        "attempts": 1,
+        "compile_ok": null,
+        "cost": null,
+        "elapsed_s": 4.691810532007366,
+        "error": "provider error (finish_reason=error): {}",
+        "finish": null,
+        "generated_at": "2026-12-17T11:57:17-0700",
+        "label": "Gemini 4 Argon",
+        "max_tokens": 128000,
+        "model": "google/gemini-4-argon",
+        "ok": false,
+        "provider": "Google",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": null,
+        "tokens_out": null,
+        "tokens_reasoning": null
+      }
+    ],
+    "total_cost_usd": 0
+  },
+  "glm": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.0758396,
+        "elapsed_s": 41.60160607297439,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "GLM 5.4",
+        "max_tokens": 128000,
+        "model": "z-ai/glm-5.4",
+        "ok": true,
+        "provider": "Modal",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3062,
+        "tokens_out": 16262,
+        "tokens_reasoning": 13418
+      }
+    ],
+    "total_cost_usd": 0.07584
+  },
+  "grok": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": false,
+        "cost": 0.85715,
+        "elapsed_s": 1557.2983818619978,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "Grok 4.7",
+        "max_tokens": 128000,
+        "model": "x-ai/grok-4.7",
+        "ok": true,
+        "provider": "xAI",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 4318,
+        "tokens_out": 141707,
+        "tokens_reasoning": 127184
+      }
+    ],
+    "total_cost_usd": 0.85715
+  },
+  "kimi": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.321314,
+        "elapsed_s": 140.75426011398667,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "Kimi K3.1 Pro",
+        "max_tokens": 128000,
+        "model": "moonshotai/kimi-k3.1-pro",
+        "ok": true,
+        "provider": "Inferact vLLM",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3107,
+        "tokens_out": 31510,
+        "tokens_reasoning": 22697
+      }
+    ],
+    "total_cost_usd": 0.321314
+  },
+  "mimo": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.05547294,
+        "elapsed_s": 975.9357380159781,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "MiMo V2.6 Pro",
+        "max_tokens": 128000,
+        "model": "xiaomi/mimo-v2.6-pro",
+        "ok": true,
+        "provider": "Xiaomi",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3110,
+        "tokens_out": 62207,
+        "tokens_reasoning": 59270
+      }
+    ],
+    "total_cost_usd": 0.055473
+  },
+  "minimax": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.2139234,
+        "elapsed_s": 359.4530692899716,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "MiniMax M4",
+        "max_tokens": 128000,
+        "model": "minimax/minimax-m4",
+        "ok": true,
+        "provider": "Fireworks",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3164,
+        "tokens_out": 68222,
+        "tokens_reasoning": 61313
+      }
+    ],
+    "total_cost_usd": 0.213923
+  },
+  "muse": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.34242,
+        "elapsed_s": 121.14548565394944,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "Meta Muse Wonder",
+        "max_tokens": 128000,
+        "model": "meta/muse-wonder",
+        "ok": true,
+        "provider": "Google",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3050,
+        "tokens_out": 16511,
+        "tokens_reasoning": 10695
+      }
+    ],
+    "total_cost_usd": 0.34242
+  },
+  "nemo": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.0187419,
+        "elapsed_s": 67.55676818999927,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "Nemotron 3 Ultra",
+        "max_tokens": 128000,
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "ok": true,
+        "provider": "Fireworks",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3201,
+        "tokens_out": 14818,
+        "tokens_reasoning": 12757
+      }
+    ],
+    "total_cost_usd": 0.018742
+  },
+  "qwen": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.2981727,
+        "elapsed_s": 1175.7928770309663,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-17T11:55:50-0700",
+        "label": "Qwen4 Max",
+        "max_tokens": 128000,
+        "model": "qwen/qwen4-max",
+        "ok": true,
+        "provider": "Alibaba",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3201,
+        "tokens_out": 68681,
+        "tokens_reasoning": 60187
+      }
+    ],
+    "total_cost_usd": 0.298173
+  }
+}

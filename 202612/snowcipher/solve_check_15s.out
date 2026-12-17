@@ -1,0 +1,30 @@
+round 1 SPACED n=602 seed=0 t=15s correct=602/602 (100.0%) score=-2762.15 true_score=-2762.15  wrong_cipher_letters=-
+round 1 SPACED n=602 seed=1 t=15s correct=602/602 (100.0%) score=-2762.15 true_score=-2762.15  wrong_cipher_letters=-
+round 1 SPACED n=602 seed=2 t=15s correct=602/602 (100.0%) score=-2762.15 true_score=-2762.15  wrong_cipher_letters=-
+round 2 SPACED n=400 seed=0 t=15s correct=400/400 (100.0%) score=-1796.09 true_score=-1796.09  wrong_cipher_letters=-
+round 2 SPACED n=400 seed=1 t=15s correct=400/400 (100.0%) score=-1796.09 true_score=-1796.09  wrong_cipher_letters=-
+round 2 SPACED n=400 seed=2 t=15s correct=400/400 (100.0%) score=-1796.09 true_score=-1796.09  wrong_cipher_letters=-
+round 3 SPACED n=250 seed=0 t=15s correct=250/250 (100.0%) score=-1098.19 true_score=-1098.19  wrong_cipher_letters=-
+round 3 SPACED n=250 seed=1 t=15s correct=250/250 (100.0%) score=-1098.19 true_score=-1098.19  wrong_cipher_letters=-
+round 3 SPACED n=250 seed=2 t=15s correct=250/250 (100.0%) score=-1098.19 true_score=-1098.19  wrong_cipher_letters=-
+round 4 SPACED n=183 seed=0 t=15s correct=183/183 (100.0%) score=-833.31 true_score=-833.31  wrong_cipher_letters=-
+round 4 SPACED n=183 seed=1 t=15s correct=36/183 (19.7%) score=-1261.22 true_score=-833.31  wrong_cipher_letters=ABDFGIJKLNOPRUXYZ
+round 4 SPACED n=183 seed=2 t=15s correct=183/183 (100.0%) score=-833.31 true_score=-833.31  wrong_cipher_letters=-
+round 5 SPACED n=122 seed=0 t=15s correct=121/122 (99.2%) score=-547.04 true_score=-550.51 BEATS_TRUE wrong_cipher_letters=R
+round 5 SPACED n=122 seed=1 t=15s correct=121/122 (99.2%) score=-547.04 true_score=-550.51 BEATS_TRUE wrong_cipher_letters=R
+round 5 SPACED n=122 seed=2 t=15s correct=121/122 (99.2%) score=-547.04 true_score=-550.51 BEATS_TRUE wrong_cipher_letters=R
+round 6 UNSPACED n=602 seed=0 t=15s correct=602/602 (100.0%) score=-2456.95 true_score=-2456.95  wrong_cipher_letters=-
+round 6 UNSPACED n=602 seed=1 t=15s correct=602/602 (100.0%) score=-2456.95 true_score=-2456.95  wrong_cipher_letters=-
+round 6 UNSPACED n=602 seed=2 t=15s correct=602/602 (100.0%) score=-2456.95 true_score=-2456.95  wrong_cipher_letters=-
+round 7 UNSPACED n=400 seed=0 t=15s correct=400/400 (100.0%) score=-1565.71 true_score=-1565.71  wrong_cipher_letters=-
+round 7 UNSPACED n=400 seed=1 t=15s correct=400/400 (100.0%) score=-1565.71 true_score=-1565.71  wrong_cipher_letters=-
+round 7 UNSPACED n=400 seed=2 t=15s correct=400/400 (100.0%) score=-1565.71 true_score=-1565.71  wrong_cipher_letters=-
+round 8 UNSPACED n=300 seed=0 t=15s correct=300/300 (100.0%) score=-1269.41 true_score=-1269.41  wrong_cipher_letters=-
+round 8 UNSPACED n=300 seed=1 t=15s correct=300/300 (100.0%) score=-1269.41 true_score=-1269.41  wrong_cipher_letters=-
+round 8 UNSPACED n=300 seed=2 t=15s correct=300/300 (100.0%) score=-1269.41 true_score=-1269.41  wrong_cipher_letters=-
+round 9 UNSPACED n=201 seed=0 t=15s correct=90/201 (44.8%) score=-996.06 true_score=-811.66  wrong_cipher_letters=ABDIJLMNPQVWYZ
+round 9 UNSPACED n=201 seed=1 t=15s correct=201/201 (100.0%) score=-811.66 true_score=-811.66  wrong_cipher_letters=-
+round 9 UNSPACED n=201 seed=2 t=15s correct=97/201 (48.3%) score=-1026.24 true_score=-811.66  wrong_cipher_letters=BDEFHINOPQTWXYZ
+round 10 UNSPACED n=155 seed=0 t=15s correct=155/155 (100.0%) score=-631.20 true_score=-631.20  wrong_cipher_letters=-
+round 10 UNSPACED n=155 seed=1 t=15s correct=155/155 (100.0%) score=-631.20 true_score=-631.20  wrong_cipher_letters=-
+round 10 UNSPACED n=155 seed=2 t=15s correct=155/155 (100.0%) score=-631.20 true_score=-631.20  wrong_cipher_letters=-
