@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AICC GiftGrab — live</title>
+<style>
+  html, body { margin: 0; background: #0c121c; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+"use strict";
+// Draws the race from the server's spectator feed (/events, server-sent events).
+// Everything is drawn on a canvas as text and shapes; feed data is never put into HTML.
+
+const LABELS = {
+  claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", grok: "Grok", kimi: "Kimi",
+  deepseek: "DeepSeek", glm: "GLM", minimax: "MiniMax", muse: "Muse", nemo: "Nemotron",
+  qwen: "Qwen", mimo: "MiMo",
+};
+const label = name => LABELS[String(name).split("_")[0]] || String(name).slice(0, 16);
+const SHORT = {
+  claude: "CLD", chatgpt: "GPT", gemini: "GEM", grok: "GRK", kimi: "KIM", deepseek: "DSK",
+  glm: "GLM", minimax: "MMX", muse: "MUS", nemo: "NEM", qwen: "QWN", mimo: "MIM",
+};
+const short = name => SHORT[String(name).split("_")[0]] || String(name).slice(0, 3).toUpperCase();
+
+const BG = "#0c121c", PANEL = "#161f2e", PANEL_HI = "#1d2a3e", TEXT = "#ecf2f8",
+      MUTED = "#8c9cb0", DIM = "#5c6a7e", FLOOR = "#1e293b", WALL = "#475569", LIVE = "#ef4444",
+      WIN = "#4ade80", ICE = "#7dd3fc", COL = { A: "#facc15", B: "#f472b6" };
+const giftColor = v => v >= 7 ? "#ef4444" : v >= 4 ? "#fb923c" : "#fde68a";
+
+const S = {};
+function reset() {
+  Object.assign(S, { bots: [], tally: {}, round: 0, of: 0, total: 0, pairs: [], match: null,
+                     game: null, standings: [], final: false, recent: [] });
+}
+reset();
+S.connected = false; S.lastEvent = 0;
+
+function tallyRows() {
+  const rows = Object.values(S.tally);
+  const key = r => [-r.mp, -r.games, -r.value];
+  const cmp = (a, b) => { const ka = key(a), kb = key(b); for (let i = 0; i < 3; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i]; return 0; };
+  rows.sort(cmp);
+  return rows.map(r => {
+    const rank = rows.findIndex(o => cmp(o, r) === 0) + 1;
+    const tied = rows.filter(o => cmp(o, r) === 0).length > 1;
+    return { ...r, rank, tied };
+  });
+}
+
+function apply(ev) {
+  S.lastEvent = Date.now();
+  const now = performance.now();
+  switch (ev.t) {
+    case "start":
+      reset();
+      S.bots = ev.bots.map(String);
+      S.total = ev.matchups;
+      for (const b of S.bots) S.tally[b] = { bot: b, mp: 0, w: 0, d: 0, l: 0, games: 0, value: 0 };
+      S.standings = tallyRows();
+      break;
+    case "round":
+      S.round = ev.n; S.of = ev.of; S.pairs = ev.pairs;
+      break;
+    case "game": {
+      if (!S.match || S.match.id !== ev.match) {
+        const p = S.pairs.find(q => q.match === ev.match) || { x: ev.A, y: ev.B };
+        S.match = { id: ev.match, x: p.x, y: p.y, games: [], wx: 0, wy: 0, vx: 0, vy: 0, done: null };
+      }
+      const gifts = new Map();
+      for (const [x, y, v] of ev.gifts) gifts.set(x + "," + y, v);
+      S.game = { id: ev.id, board: ev.board, W: ev.W, H: ev.H, rows: ev.rows, A: ev.A, B: ev.B,
+                 pos: ev.pos, prev: ev.pos, gifts, sc: [0, 0], n: 0, end: null, at: now, flashes: [] };
+      S.match.games.push({ board: ev.board, A: ev.A, B: ev.B, res: null });
+      break;
+    }
+    case "turn": {
+      const g = S.game; if (!g || g.id !== ev.id) break;
+      g.prev = g.pos; g.pos = ev.pos; g.sc = ev.sc; g.n = ev.n; g.at = now;
+      for (const [side, x, y, v] of ev.got) {
+        g.gifts.delete(x + "," + y);
+        g.flashes.push({ x, y, v, side, at: now, n: ev.n });
+      }
+      for (const [x, y, v] of ev.new) g.gifts.set(x + "," + y, v);
+      g.flashes = g.flashes.filter(f => now - f.at < 1200 && ev.n - f.n <= 6);
+      break;
+    }
+    case "end": {
+      const g = S.game; if (!g || g.id !== ev.id) break;
+      g.end = { winner: ev.winner, reason: ev.reason, sc: ev.sc };
+      const m = S.match, rec = m.games[m.games.length - 1];
+      rec.res = { winner: ev.winner ? g[ev.winner] : null, sc: ev.sc, reason: ev.reason };
+      if (ev.winner) { if (g[ev.winner] === m.x) m.wx++; else m.wy++; }
+      m.vx += g.A === m.x ? ev.sc[0] : ev.sc[1];
+      m.vy += g.A === m.x ? ev.sc[1] : ev.sc[0];
+      break;
+    }
+    case "match": {
+      const m = S.match;
+      const tx = S.tally[ev.x], ty = S.tally[ev.y];
+      if (tx && ty) {
+        tx.games += ev.wx; ty.games += ev.wy; tx.value += ev.vx; ty.value += ev.vy;
+        if (ev.winner === ev.x) { tx.mp += 3; tx.w++; ty.l++; }
+        else if (ev.winner === ev.y) { ty.mp += 3; ty.w++; tx.l++; }
+        else { tx.mp++; ty.mp++; tx.d++; ty.d++; }
+        S.standings = tallyRows();
+      }
+      const txt = !ev.winner ? `Matchup drawn ${ev.wx}–${ev.wy}`
+                : ev.wx === ev.wy ? `${label(ev.winner)} wins the matchup on gift value (${ev.wx}–${ev.wy} in games)`
+                : `${label(ev.winner)} wins the matchup ${Math.max(ev.wx, ev.wy)}–${Math.min(ev.wx, ev.wy)}`;
+      if (m && m.id === ev.match) { m.done = txt; m.wx = ev.wx; m.wy = ev.wy; m.vx = ev.vx; m.vy = ev.vy; }
+      S.recent.unshift(`${label(ev.x)} ${ev.wx}–${ev.wy} ${label(ev.y)}`);
+      S.recent = S.recent.slice(0, 4);
+      break;
+    }
+    case "standings": S.standings = ev.rows; break;
+    case "final": S.standings = ev.rows; S.final = true; break;
+  }
+}
+
+// ── Drawing ──────────────────────────────────────────────────────────────────
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const F = (px, w = 400) => `${w} ${px}px "Segoe UI", "DejaVu Sans", Arial, sans-serif`;
+
+function text(s, x, y, px, color = TEXT, w = 400, align = "left") {
+  ctx.font = F(px, w); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r, color) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+}
+function fitText(s, x, y, px, maxw, color, w, align) {
+  ctx.font = F(px, w);
+  while (px > 12 && ctx.measureText(s).width > maxw) { px--; ctx.font = F(px, w); }
+  text(s, x, y, px, color, w, align);
+}
+function dot(x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+
+function drawHeader() {
+  const pre = "AI Coding Contest · December 2026 · the finale  ";
+  text(pre, 40, 58, 30, MUTED, 600);
+  ctx.font = F(30, 600);
+  text("GiftGrab", 40 + ctx.measureText(pre).width, 58, 42, TEXT, 700);
+  text("Both bots move at the same time, 150 ms per move. The most gift value after 150 turns wins.", 40, 94, 22, MUTED);
+  const live = S.connected && Date.now() - S.lastEvent < 15000 && !S.final;
+  const status = S.final ? "FINAL" : live ? "LIVE" : S.connected ? "WAITING" : "OFFLINE";
+  const sc = S.final ? WIN : live ? LIVE : MUTED;
+  dot(1268, 48, 10, sc);
+  text(status, 1288, 58, 30, sc, 700);
+  if (S.round) text(`Round ${S.round} of ${S.of} · matchup ${S.match ? S.match.id : 0} of ${S.total}`,
+                    1880, 58, 26, TEXT, 600, "right");
+}
+
+// Pre-race countdown. The start time is an absolute UTC instant, so the
+// laptop's time zone setting doesn't matter, only that its clock is right.
+// 18:00 in Vancouver on Dec 18 (UTC-7) = 01:00 UTC on Dec 19.
+const RACE_START = Date.parse("2026-12-19T01:00:00Z");
+function drawCountdown(x, y, w, h) {
+  const cx = x + w / 2, cy = y + h / 2;
+  const left = Math.ceil((RACE_START - Date.now()) / 1000);
+  if (left > 0) {
+    const hh = Math.floor(left / 3600), mm = Math.floor(left % 3600 / 60), ss = left % 60;
+    const two = n => String(n).padStart(2, "0");
+    const clock = hh ? `${hh}:${two(mm)}:${two(ss)}` : `${mm}:${two(ss)}`;
+    text("The race starts in", cx, cy - 110, 40, MUTED, 600, "center");
+    text(clock, cx, cy + 60, 160, TEXT, 700, "center");
+    text("12 models · 11 bots · 55 matchups", cx, cy + 150, 30, MUTED, 600, "center");
+  } else {
+    text(S.connected ? "Starting any moment…" : "Connecting to the feed…", cx, cy, 48, MUTED, 600, "center");
+  }
+}
+
+function drawBoard(x, y, w, h) {
+  rrect(x, y, w, h, 16, PANEL);
+  const g = S.game;
+  if (!g) {
+    if (!S.bots.length) { drawCountdown(x, y, w, h); return; }
+    text(S.connected ? "Next game starting…" : "Connecting to the feed…",
+         x + w / 2, y + h / 2, 40, MUTED, 600, "center");
+    return;
+  }
+  // score bar
+  const side = (s, i, ax, align) => {
+    const dx = align === "left" ? ax + 18 : ax - 18;
+    dot(dx, y + 50, 16, COL[s]);
+    const tx = align === "left" ? ax + 46 : ax - 46;
+    text(label(g[s]), tx, y + 62, 38, TEXT, 700, align);
+    ctx.font = F(38, 700);
+    const nw = ctx.measureText(label(g[s])).width;
+    text(String(g.sc[i]), align === "left" ? tx + nw + 24 : tx - nw - 24, y + 64, 48, COL[s], 800, align);
+  };
+  side("A", 0, x + 24, "left");
+  side("B", 1, x + w - 24, "right");
+  text(`turn ${Math.min(g.n + 1, 150)} / 150`, x + w / 2, y + 52, 28, TEXT, 600, "center");
+  text(`board ${g.board} · ${g.W}×${g.H}`, x + w / 2, y + 82, 20, MUTED, 400, "center");
+  // grid
+  const top = y + 110, bottom = y + h - 56;
+  const cell = Math.floor(Math.min((w - 40) / g.W, (bottom - top) / g.H));
+  const bw = cell * g.W, bh = cell * g.H, bx = x + (w - bw) / 2, by = top + (bottom - top - bh) / 2;
+  const pad = Math.max(1, Math.round(cell * 0.05));
+  for (let r = 0; r < g.H; r++) for (let c = 0; c < g.W; c++) {
+    rrect(bx + c * cell + pad, by + r * cell + pad, cell - 2 * pad, cell - 2 * pad, cell * 0.16,
+          g.rows[r][c] === "#" ? WALL : FLOOR);
+  }
+  for (const [k, v] of g.gifts) {
+    const [c, r] = k.split(",").map(Number), p = cell * 0.14;
+    rrect(bx + c * cell + p, by + r * cell + p, cell - 2 * p, cell - 2 * p, cell * 0.18, giftColor(v));
+    text(String(v), bx + (c + 0.5) * cell, by + (r + 0.5) * cell + cell * 0.2, Math.round(cell * 0.52), BG, 800, "center");
+  }
+  const now = performance.now(), f = Math.min(1, (now - g.at) / 130);
+  ["A", "B"].forEach((s, i) => {
+    const px = g.prev[i][0] + (g.pos[i][0] - g.prev[i][0]) * f, py = g.prev[i][1] + (g.pos[i][1] - g.prev[i][1]) * f;
+    const cx = bx + (px + 0.5) * cell, cy = by + (py + 0.5) * cell;
+    // a disc with the bot's short name; widens into a pill when the name needs it
+    const tag = short(g[s]);
+    let fs = Math.round(cell * 0.42);
+    ctx.font = F(fs, 800);
+    while (fs > 18 && ctx.measureText(tag).width > cell * 1.15) { fs--; ctx.font = F(fs, 800); }
+    const tw = ctx.measureText(tag).width, hh = cell * 0.44;
+    const half = Math.max(hh, tw / 2 + cell * 0.14);
+    ctx.fillStyle = TEXT; ctx.beginPath(); ctx.roundRect(cx - half, cy - hh, 2 * half, 2 * hh, hh); ctx.fill();
+    ctx.fillStyle = COL[s]; ctx.beginPath();
+    ctx.roundRect(cx - half + cell * 0.06, cy - hh + cell * 0.06, 2 * half - cell * 0.12, 2 * hh - cell * 0.12, hh); ctx.fill();
+    text(tag, cx, cy + fs * 0.36, fs, BG, 800, "center");
+  });
+  ctx.save();
+  ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+  for (const fl of g.flashes) {
+    const age = Math.max((now - fl.at) / 1200, (g.n - fl.n) / 7);
+    if (age >= 1) continue;
+    ctx.globalAlpha = 1 - age;
+    text(`+${fl.v}`, bx + (fl.x + 0.5) * cell, by + (fl.y + 0.5) * cell - cell * (0.5 + age), Math.round(Math.max(26, cell * 0.6)),
+         COL[fl.side], 800, "center");
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  // footer / result
+  if (g.end) {
+    const e = g.end;
+    const msg = e.reason === "disconnected"
+      ? (e.winner ? `${label(g[e.winner === "A" ? "B" : "A"])} is disconnected: ${label(g[e.winner])} wins` : "Both bots disconnected")
+      : e.winner ? `${label(g[e.winner])} wins ${Math.max(...e.sc)}–${Math.min(...e.sc)}` : `Draw ${e.sc[0]}–${e.sc[1]}`;
+    let px = 46;
+    ctx.font = F(px, 800);
+    while (px > 24 && ctx.measureText(msg).width > w - 120) { px -= 2; ctx.font = F(px, 800); }
+    const tw = ctx.measureText(msg).width;
+    rrect(x + w / 2 - tw / 2 - 40, y + h / 2 - 50, tw + 80, 100, 18, "rgba(12,18,28,0.92)");
+    text(msg, x + w / 2, y + h / 2 + px / 3, px, e.winner ? WIN : TEXT, 800, "center");
+  } else {
+    text("Gold started top left, pink bottom right. Gifts appear in mirror pairs.", x + w / 2, y + h - 20, 20, DIM, 400, "center");
+  }
+}
+
+function drawMatch(x, y, w, h) {
+  rrect(x, y, w, h, 16, PANEL);
+  const m = S.match;
+  if (!m) { text("Matchup", x + 24, y + 44, 26, TEXT, 700); return; }
+  text(label(m.x), x + 24, y + 50, 32, TEXT, 700);
+  text(label(m.y), x + w - 24, y + 50, 32, TEXT, 700, "right");
+  text(`${m.wx} – ${m.wy}`, x + w / 2, y + 52, 34, ICE, 800, "center");
+  text(`games won · gift value ${m.vx}–${m.vy}`, x + w / 2, y + 80, 17, MUTED, 400, "center");
+  const boards = ["B1", "B1", "B2", "B2", "B3", "B3"];
+  for (let i = 0; i < 6; i++) {
+    const gy = y + 100 + i * 40, gr = m.games[i];
+    rrect(x + 16, gy, w - 32, 34, 8, i % 2 ? PANEL : PANEL_HI);
+    text(`${boards[i]}`, x + 30, gy + 24, 18, MUTED, 600);
+    if (!gr) { text("–", x + w / 2, gy + 24, 18, DIM, 400, "center"); continue; }
+    text(label(gr.A), x + 80, gy + 24, 18, COL.A, 700);
+    ctx.font = F(18, 700);
+    const aw = ctx.measureText(label(gr.A)).width;
+    text(" v ", x + 80 + aw, gy + 24, 18, MUTED);
+    ctx.font = F(18, 400);
+    text(label(gr.B), x + 80 + aw + ctx.measureText(" v ").width, gy + 24, 18, COL.B, 700);
+    if (gr.res) {
+      const r = gr.res;
+      const t = r.reason === "disconnected" ? (r.winner ? `${label(r.winner)} (dc)` : "both dc")
+              : r.winner ? `${label(r.winner)} ${Math.max(...r.sc)}–${Math.min(...r.sc)}` : `draw ${r.sc[0]}–${r.sc[1]}`;
+      text(t, x + w - 30, gy + 24, 18, r.winner ? WIN : MUTED, 700, "right");
+    } else if (S.game && i === m.games.length - 1) {
+      text("live", x + w - 30, gy + 24, 18, LIVE, 700, "right");
+    }
+  }
+  if (m.done) fitText(m.done, x + w / 2, y + h - 22, 22, w - 40, ICE, 700, "center");
+  else {
+    const idx = S.pairs.findIndex(p => p.match === m.id);
+    const nxt = idx >= 0 && idx + 1 < S.pairs.length ? S.pairs[idx + 1] : null;
+    text(nxt ? `next: ${label(nxt.x)} v ${label(nxt.y)}` : (S.round < S.of ? "next: round " + (S.round + 1) : "last matchup"),
+         x + w / 2, y + h - 22, 18, MUTED, 400, "center");
+  }
+}
+
+function drawStandings(x, y, w, h) {
+  rrect(x, y, w, h, 16, S.final ? PANEL_HI : PANEL);
+  text(S.final ? "Final standings" : "Standings", x + 24, y + 44, 28, S.final ? WIN : TEXT, 700);
+  text("match pts · W–D–L · games · value", x + w - 20, y + 42, 15, MUTED, 400, "right");
+  const rows = S.standings.slice(0, 12), rh = Math.min(48, (h - 64) / Math.max(rows.length, 1));
+  rows.forEach((r, i) => {
+    const ry = y + 60 + i * rh;
+    if (i % 2 === 0) rrect(x + 10, ry, w - 20, rh - 4, 8, PANEL_HI);
+    const by = ry + rh * 0.64;
+    text(`${r.rank}${r.tied ? "=" : ""}`, x + 26, by, 20, MUTED, 600);
+    text(label(r.bot), x + 76, by, 22, TEXT, 600);
+    text(String(r.mp), x + 330, by, 24, ICE, 800, "right");
+    text(`${r.w}–${r.d}–${r.l}`, x + 430, by, 17, MUTED, 400, "right");
+    text(String(r.games), x + 510, by, 17, MUTED, 400, "right");
+    text(String(r.value), x + w - 24, by, 17, MUTED, 400, "right");
+  });
+}
+
+// Pre-race screen: a test card in the style of the old PM5544, with the
+// countdown in the lower box. Shown until the race feed names its bots.
+function drawTestCard() {
+  const W = 1920, H = 1080, cx = 960, cy = 540, R = 480;
+  const mono = (px) => `700 ${px}px "DejaVu Sans Mono", Consolas, "Courier New", monospace`;
+  ctx.fillStyle = "#8b8ba6"; ctx.fillRect(0, 0, W, H);
+  // grid
+  ctx.strokeStyle = "#f2f2f2"; ctx.lineWidth = 4;
+  for (let x = cx % 80; x < W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = cy % 80; y < H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  // checkered border
+  const T = 34, B = 80;
+  for (let x = 0, i = 0; x < W; x += B / 2, i++) {
+    ctx.fillStyle = i % 2 ? "#fff" : "#000";
+    ctx.fillRect(x, 0, B / 2, T); ctx.fillRect(x, H - T, B / 2, T);
+  }
+  for (let y = 0, i = 0; y < H; y += B / 2, i++) {
+    ctx.fillStyle = i % 2 ? "#fff" : "#000";
+    ctx.fillRect(0, y, T, B / 2); ctx.fillRect(W - T, y, T, B / 2);
+  }
+  // circle contents
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  const L = cx - R, Wd = 2 * R, top = cy - R;
+  const band = (y0, y1, c) => { ctx.fillStyle = c; ctx.fillRect(L, y0, Wd, y1 - y0); };
+  band(top, 230, "#fff");
+  ctx.fillStyle = "#000"; ctx.fillRect(cx - 290, 100, 580, 90);           // ID box
+  ctx.fillStyle = "#000"; ctx.fillRect(L, 190, 220, 50); ctx.fillRect(L + Wd - 220, 190, 220, 50);
+  // castellations
+  for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? "#c4c4e0" : "#000"; ctx.fillRect(L + i * Wd / 12, 230, Wd / 12 + 1, 60); }
+  // colour bars
+  ["#c8c800", "#00c8c8", "#00c000", "#c800c8", "#d00000", "#0000d8"].forEach((c, i) => {
+    ctx.fillStyle = c; ctx.fillRect(L + i * Wd / 6, 290, Wd / 6 + 1, 160);
+  });
+  // black grid band
+  band(450, 580, "#000");
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+  for (let x = L; x <= L + Wd; x += 80) { ctx.beginPath(); ctx.moveTo(x, 450); ctx.lineTo(x, 580); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(L, 515); ctx.lineTo(L + Wd, 515); ctx.stroke();
+  // gratings
+  band(580, 740, "#000");
+  let x = cx - 330, step = 26;
+  for (let k = 0; k < 5; k++) {
+    const end = x + 140;
+    for (let i = 0; x < end; i++, x += step) { if (i % 2 === 0) { ctx.fillStyle = "#fff"; ctx.fillRect(x, 580, step, 160); } }
+    x += 10; step = Math.max(4, Math.round(step * 0.62));
+  }
+  // centre cross
+  ctx.fillStyle = "#fff"; ctx.fillRect(cx - 2, 440, 4, 300); ctx.fillRect(cx - 40, 513, 80, 4);
+  // grey steps
+  for (let i = 0; i < 6; i++) { const v = Math.round(30 + i * 45); ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(L + i * Wd / 6, 740, Wd / 6 + 1, 50); }
+  band(790, 900, "#fff");
+  ctx.fillStyle = "#000"; ctx.fillRect(cx - 330, 800, 660, 92);           // clock box
+  // yellow / red base
+  band(900, cy + R, "#d4cc00");
+  ctx.fillStyle = "#d00000"; ctx.fillRect(cx - 80, 900, 160, cy + R - 900);
+  ctx.restore();
+  // text
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = mono(52); ctx.fillText("AICC  GIFTGRAB", cx, 147);
+  const left = Math.ceil((RACE_START - Date.now()) / 1000);
+  let clock;
+  if (left > 0) {
+    const hh = Math.floor(left / 3600), mm = Math.floor(left % 3600 / 60), ss = left % 60;
+    const two = n => String(n).padStart(2, "0");
+    clock = (hh ? `${hh}:${two(mm)}:${two(ss)}` : `${two(mm)}:${two(ss)}`);
+    ctx.font = mono(34); ctx.fillText("RACE STARTS IN", cx - 130, 846);
+    ctx.font = mono(64); ctx.fillText(clock, cx + 200, 848);
+  } else {
+    ctx.font = mono(48); ctx.fillText("STARTING SOON", cx, 846);
+  }
+}
+
+function frame() {
+  if (!S.bots.length) { drawTestCard(); requestAnimationFrame(frame); return; }
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, 1920, 1080);
+  drawHeader();
+  drawBoard(30, 120, 1200, 930);
+  drawMatch(1250, 120, 640, 400);
+  drawStandings(1250, 536, 640, 514);
+  requestAnimationFrame(frame);
+}
+
+// ── Feed ─────────────────────────────────────────────────────────────────────
+function connect() {
+  const es = new EventSource("/events");
+  es.onopen = () => { S.connected = true; };
+  es.onerror = () => { S.connected = false; };          // EventSource retries by itself
+  es.addEventListener("reset", () => { reset(); });
+  es.onmessage = e => {
+    let ev; try { ev = JSON.parse(e.data); } catch (_) { console.warn("bad event", e.data); return; }
+    try { apply(ev); } catch (err) { console.error("event failed", ev, err); }
+  };
+}
+connect();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
