@@ -1,0 +1,158 @@
+{
+  "claude47": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.639595,
+        "elapsed_s": 271.70877733500674,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-19T15:03:01-0700",
+        "label": "Claude Opus 4.7",
+        "max_tokens": 128000,
+        "model": "anthropic/claude-opus-4.7",
+        "ok": true,
+        "provider": "Claude Platform on AWS",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 4534,
+        "tokens_out": 24677,
+        "tokens_reasoning": 21223
+      }
+    ],
+    "total_cost_usd": 0.639595
+  },
+  "gpt55": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.78935,
+        "elapsed_s": 353.86125890898984,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-19T15:03:01-0700",
+        "label": "ChatGPT GPT-5.5",
+        "max_tokens": 128000,
+        "model": "openai/gpt-5.5",
+        "ok": true,
+        "provider": "OpenAI",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3076,
+        "tokens_out": 25799,
+        "tokens_reasoning": 17092
+      }
+    ],
+    "total_cost_usd": 0.78935
+  },
+  "kimi26": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.1569509,
+        "elapsed_s": 136.31157278991304,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-20T16:36:44-0700",
+        "label": "Kimi K2.6",
+        "max_tokens": 128000,
+        "model": "moonshotai/kimi-k2.6",
+        "ok": true,
+        "provider": "Azure",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3022,
+        "tokens_out": 38520,
+        "tokens_reasoning": 36014
+      }
+    ],
+    "total_cost_usd": 0.156951
+  },
+  "kimik3": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": null,
+        "cost": 1.229638844,
+        "elapsed_s": 745.0057208240032,
+        "error": "ICoTL \u00d7 1 attempt(s) \u2014 DNF.  #1: finish=length reasoning=119927",
+        "finish": "icotl",
+        "generated_at": "2026-12-20T09:14:04-0700",
+        "label": "Kimi K3",
+        "max_tokens": 128000,
+        "model": "moonshotai/kimi-k3",
+        "ok": false,
+        "provider": "Wafer",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3107,
+        "tokens_out": 128000,
+        "tokens_reasoning": 119927
+      }
+    ],
+    "total_cost_usd": 1.229639
+  },
+  "qwen36": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.06821555,
+        "elapsed_s": 586.8784306308953,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-20T16:36:44-0700",
+        "label": "Qwen3.6 Plus",
+        "max_tokens": 128000,
+        "model": "qwen/qwen3.6-plus",
+        "ok": true,
+        "provider": "Alibaba",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3188,
+        "tokens_out": 34451,
+        "tokens_reasoning": 30520
+      }
+    ],
+    "total_cost_usd": 0.068216
+  },
+  "qwen38": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.448388,
+        "elapsed_s": 1728.7987419560086,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-20T09:14:04-0700",
+        "label": "Qwen3.8 Max (0902)",
+        "max_tokens": 128000,
+        "model": "qwen/qwen3.8-max-0902",
+        "ok": true,
+        "provider": "Alibaba",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3226,
+        "tokens_out": 73656,
+        "tokens_reasoning": 65237
+      }
+    ],
+    "total_cost_usd": 0.448388
+  }
+}

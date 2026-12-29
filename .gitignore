@@ -31,3 +31,7 @@ taxidispatch/results
 202612/*/arena/
 # Spectator event feeds (raw per-move logs)
 202612/*/events/
+# Cross-generation experiment: archived logs, race copies, secrets
+experiments/**/logs*/
+experiments/*/arena/
+experiments/**/*.secret

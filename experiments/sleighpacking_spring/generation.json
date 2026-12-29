@@ -1,0 +1,158 @@
+{
+  "claude47": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.484295,
+        "elapsed_s": 193.10212178801885,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-19T14:51:29-0700",
+        "label": "Claude Opus 4.7",
+        "max_tokens": 128000,
+        "model": "anthropic/claude-opus-4.7",
+        "ok": true,
+        "provider": "Claude Platform on AWS",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 4404,
+        "tokens_out": 18491,
+        "tokens_reasoning": 16414
+      }
+    ],
+    "total_cost_usd": 0.484295
+  },
+  "gpt55": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.73821,
+        "elapsed_s": 288.73455465596635,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-19T14:51:29-0700",
+        "label": "ChatGPT GPT-5.5",
+        "max_tokens": 128000,
+        "model": "openai/gpt-5.5",
+        "ok": true,
+        "provider": "OpenAI",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3072,
+        "tokens_out": 24095,
+        "tokens_reasoning": 16830
+      }
+    ],
+    "total_cost_usd": 0.73821
+  },
+  "kimi26": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.09680541,
+        "elapsed_s": 192.55828768701758,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-20T16:18:15-0700",
+        "label": "Kimi K2.6",
+        "max_tokens": 128000,
+        "model": "moonshotai/kimi-k2.6",
+        "ok": true,
+        "provider": "Inceptron",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3028,
+        "tokens_out": 27756,
+        "tokens_reasoning": 26004
+      }
+    ],
+    "total_cost_usd": 0.096805
+  },
+  "kimik3": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.21588773,
+        "elapsed_s": 105.17713657894637,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-20T08:20:15-0700",
+        "label": "Kimi K3",
+        "max_tokens": 128000,
+        "model": "moonshotai/kimi-k3",
+        "ok": true,
+        "provider": "Particle AI",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3113,
+        "tokens_out": 18331,
+        "tokens_reasoning": 16354
+      }
+    ],
+    "total_cost_usd": 0.215888
+  },
+  "qwen36": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.02554045,
+        "elapsed_s": 215.86408509593457,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-20T16:18:15-0700",
+        "label": "Qwen3.6 Plus",
+        "max_tokens": 128000,
+        "model": "qwen/qwen3.6-plus",
+        "ok": true,
+        "provider": "Alibaba",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3190,
+        "tokens_out": 12566,
+        "tokens_reasoning": 11578
+      }
+    ],
+    "total_cost_usd": 0.02554
+  },
+  "qwen38": {
+    "cost_complete": true,
+    "runs": [
+      {
+        "attempts": 1,
+        "compile_ok": true,
+        "cost": 0.460518,
+        "elapsed_s": 1074.5393730539363,
+        "error": null,
+        "finish": "stop",
+        "generated_at": "2026-12-20T08:20:15-0700",
+        "label": "Qwen3.8 Max (0902)",
+        "max_tokens": 128000,
+        "model": "qwen/qwen3.8-max-0902",
+        "ok": true,
+        "provider": "Alibaba",
+        "reasoning": {
+          "effort": "high"
+        },
+        "tokens_in": 3228,
+        "tokens_out": 75677,
+        "tokens_reasoning": 70956
+      }
+    ],
+    "total_cost_usd": 0.460518
+  }
+}
