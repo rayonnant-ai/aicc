@@ -1,4 +1,4 @@
-# How far behind are the Chinese models? We had six older models write bots for December's ten challenges and raced them against December's bots.
+# How far behind are the Chinese models? We gave six older models December's ten coding challenges and compared the results.
 
 In the December 2026 edition, the American models led. ChatGPT (GPT-6.2 Astra) and Claude (Fable 5.2) won most days, and Qwen (4 Max) and Kimi (K3.1 Pro), the strongest Chinese entries, usually finished a step or two behind them. That raises a question the standings can't answer by themselves: how big is that step in time? If the Chinese labs' November models write code about as well as the American labs' models from some earlier month, which month is it?
 
